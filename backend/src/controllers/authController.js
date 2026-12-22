@@ -227,6 +227,59 @@ const obtenerPerfil = async (req, res) => {
   });
 };
 
+const actualizarPerfil = async (req, res) => {
+  try {
+    const { _id } = req.usuario;
+    const { nombre, apellido, direccion, celular, correo, password } =
+      req.body;
+
+    const actualizaciones = {};
+    if (nombre) actualizaciones.nombre = nombre.trim();
+    if (apellido) actualizaciones.apellido = apellido.trim();
+    if (direccion) actualizaciones.direccion = direccion.trim();
+    if (celular) actualizaciones.celular = celular.trim();
+    if (correo) actualizaciones.correo = correo.trim().toLowerCase();
+    if (password) actualizaciones.password = password;
+
+    const usuario = await Usuario.findByIdAndUpdate(_id, actualizaciones, {
+      new: true,
+      runValidators: true,
+    }).select("-password");
+
+    if (!usuario) {
+      return res.status(404).json({ mensaje: "Usuario no encontrado" });
+    }
+
+    return res.json({
+      mensaje: "Perfil actualizado correctamente",
+      usuario: {
+        id: usuario._id,
+        nombre: usuario.nombre,
+        apellido: usuario.apellido,
+        direccion: usuario.direccion,
+        celular: usuario.celular,
+        correo: usuario.correo,
+      },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ mensaje: "El correo ya está registrado" });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        mensaje: Object.values(error.errors)
+          .map((d) => d.message)
+          .join(". "),
+      });
+    }
+
+    console.error("Error al actualizar perfil:", error);
+
+    return res.status(500).json({ mensaje: "Error al actualizar perfil" });
+  }
+};
+
 const obtenerAdmin = async (req, res) => {
   return res.json({
     mensaje: "Acceso de administrador concedido",
@@ -244,5 +297,6 @@ export {
   iniciarSesion,
   confirmarCuenta,
   obtenerPerfil,
+  actualizarPerfil,
   obtenerAdmin,
 };

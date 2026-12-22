@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from 'react'
+import { actualizarPerfil } from '../../services/authService'
+import useAuthStore from '../store/authStore'
 
 const FormularioPerfil = ({ perfil }) => {
     const [formulario, setFormulario] = useState({
@@ -9,6 +11,7 @@ const FormularioPerfil = ({ perfil }) => {
         celular: '',
         correo: ''
     })
+    const [mensaje, setMensaje] = useState('')
 
     useEffect(() => {
         if (!perfil) return
@@ -30,8 +33,16 @@ const FormularioPerfil = ({ perfil }) => {
         }))
     }
 
-    const manejarEnvio = (evento) => {
+    const manejarEnvio = async (evento) => {
         evento.preventDefault()
+        setMensaje('')
+        try {
+            const datos = await actualizarPerfil(formulario)
+            useAuthStore.setState({ usuario: datos.usuario })
+            setMensaje('Perfil actualizado correctamente')
+        } catch (error) {
+            setMensaje(error.response?.data?.mensaje || 'No se pudo actualizar el perfil')
+        }
     }
 
 
@@ -40,6 +51,7 @@ const FormularioPerfil = ({ perfil }) => {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
             <h2 className='font-black text-2xl mb-4 text-[#193e4b9b]'>Actualizar perfil</h2>
             <form onSubmit={manejarEnvio}>
+                {mensaje && <p className={mensaje.includes('correctamente') ? 'text-green-600' : 'text-red-600'} mb-3 text-sm font-medium>{mensaje}</p>}
                 <div>
                     <label className="mb-2 block text-sm font-semibold">Nombre</label>
                     <input type="text" name="nombre" value={formulario.nombre} onChange={manejarCambio} placeholder="Ingresa tu nombre" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />

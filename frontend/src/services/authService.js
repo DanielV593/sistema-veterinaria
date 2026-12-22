@@ -18,6 +18,12 @@ export const obtenerPerfil = async () => {
   return respuesta.data;
 };
 
+export const actualizarPerfil = async (datos) => {
+  const respuesta = await api.put("/auth/perfil", datos);
+
+  return respuesta.data;
+};
+
 export const confirmarCuenta = async (token) => {
   const respuesta = await api.post(`/auth/confirm/${token}`);
 

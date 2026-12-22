@@ -5,6 +5,7 @@ import {
   iniciarSesion,
   confirmarCuenta,
   obtenerPerfil,
+  actualizarPerfil,
   obtenerAdmin,
 } from "../controllers/authController.js";
 import verificarToken from "../middlewares/authMiddleware.js";
@@ -20,6 +21,7 @@ router.post("/confirm/:token", confirmarCuenta);
 
 // Ruta protegida con JWT
 router.get("/perfil", verificarToken, obtenerPerfil);
+router.put("/perfil", verificarToken, actualizarPerfil);
 
 // Ruta protegida por JWT y rol
 router.get(
